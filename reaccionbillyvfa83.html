@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BillyVFA - Sala de Reacción</title>
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --panel: #14181f;
+      --panel-2: #1b212b;
+      --accent: #53fc18;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #2a3240;
+      --left-w: 390px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    input, select, button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 0.85rem;
+    }
+    input { min-width: 170px; }
+    button { cursor: pointer; font-weight: 700; }
+    button:hover { border-color: var(--accent); }
+    .btn-accent { background: var(--accent); color: #0b0d10; border-color: var(--accent); }
+    .status { font-size: 0.8rem; color: var(--accent); min-height: 18px; padding: 4px 14px; background: #0e1217; border-bottom: 1px solid var(--border); }
+
+    .grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: var(--left-w) 1fr;
+      gap: 10px;
+      padding: 10px;
+      min-height: calc(100vh - 96px);
+    }
+    .left { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .card-head {
+      background: #0f1318;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .card-head-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+    .card-head button, .card-head a {
+      padding: 4px 8px;
+      font-size: 0.74rem;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+    }
+    .cam-card { height: 250px; flex-shrink: 0; }
+    .chat-card { flex: 1; min-height: 300px; }
+    .react-card { height: 100%; min-height: 520px; }
+
+    .body-area { flex: 1; position: relative; background: #000; display: flex; flex-direction: column; }
+    video, iframe { width: 100%; height: 100%; border: 0; flex: 1; background: #000; }
+    .fallback {
+      padding: 14px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      background: #10141a;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .fallback a { color: var(--accent); font-weight: 700; text-decoration: none; }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+      .cam-card { height: 240px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="dot"></span> Sala de Reacción</div>
+    <div class="controls">
+      <input id="kickUser" type="text" placeholder="Usuario Kick (ej: billyvfa)" />
+      <input id="camInput" type="text" placeholder="URL cámara VDO.Ninja o embed" />
+      <input id="reactInput" type="text" placeholder="URL YouTube, Kick o web a reaccionar" />
+      <button id="btnApply" class="btn-accent" type="button">Aplicar todo</button>
+      <button id="btnShare" type="button">Copiar link viewers</button>
+    </div>
+  </header>
+  <div id="statusBar" class="status">Listo. Usa los campos de arriba y pulsa "Aplicar todo".</div>
+
+  <main class="grid">
+    <section class="left">
+      <div class="card cam-card">
+        <div class="card-head">
+          <span>Cámara OBS / Webcam</span>
+          <div class="card-head-actions">
+            <button id="btnWebcam" type="button">Webcam PC</button>
+            <button id="btnStopCam" type="button">Apagar</button>
+          </div>
+        </div>
+        <div id="camBody" class="body-area">
+          <video id="webcamEl" autoplay playsinline muted style="display:none;"></video>
+          <iframe id="camFrame" style="display:none;" allow="camera; microphone; autoplay; fullscreen"></iframe>
+          <div class="fallback">
+            <span>Pulsa <strong>Webcam PC</strong> o pega un link de VDO.Ninja arriba.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card chat-card">
+        <div class="card-head">
+          <span>Chat Kick</span>
+          <div class="card-head-actions">
+            <button id="btnChatPop" type="button">Pop-out chat</button>
+            <a id="chatLink" href="https://kick.com/billyvfa/chatroom" target="_blank" rel="noopener">Abrir Kick</a>
+          </div>
+        </div>
+        <div class="body-area">
+          <iframe id="chatFrame" src="https://kick.com/billyvfa/chatroom"></iframe>
+          <div class="fallback">
+            <span>¿Se ve en blanco por bloqueo de Kick?</span>
+            <button id="btnChatPop2" type="button">Abrir chat en ventana</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card react-card">
+      <div class="card-head">
+        <span>Pantalla de Reacción</span>
+        <div class="card-head-actions">
+          <button id="btnReactPop" type="button">Abrir ventana</button>
+          <a id="reactLink" href="https://www.youtube.com" target="_blank" rel="noopener">Nueva pestaña</a>
+        </div>
+      </div>
+      <div class="body-area">
+        <iframe id="reactFrame" src="" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+        <div class="fallback">
+          <span id="reactHint">Si el sitio de partido/anime bloquea el recuadro, usa "Abrir ventana" y colócala al lado.</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let mediaStream = null;
+
+    function setStatus(msg) {
+      $("statusBar").textContent = msg;
+    }
+
+    function toEmbed(url) {
+      const u = (url || "").trim();
+      if (!u) return "";
+      const yt = u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/live\/)([a-zA-Z0-9_-]{11})/);
+      if (yt) return `https://www.youtube.com/embed/${yt[1]}?autoplay=1&rel=0`;
+      return u;
+    }
+
+    function stopWebcam() {
+      if (mediaStream) {
+        mediaStream.getTracks().forEach((t) => t.stop());
+        mediaStream = null;
+      }
+      $("webcamEl").style.display = "none";
+      $("webcamEl").srcObject = null;
+    }
+
+    async function startWebcam() {
+      try {
+        stopWebcam();
+        $("camFrame").style.display = "none";
+        mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        $("webcamEl").srcObject = mediaStream;
+        $("webcamEl").style.display = "block";
+        setStatus("Webcam activada en el recuadro izquierdo.");
+      } catch (err) {
+        setStatus("No se pudo abrir la webcam: " + err.message + ". Usa URL de VDO.Ninja.");
+      }
+    }
+
+    function readState() {
+      const p = new URLSearchParams(location.search);
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem("billy_react_v2") || "{}"); } catch {}
+      return {
+        kick: p.get("kick") || saved.kick || "billyvfa",
+        cam: p.get("cam") || saved.cam || "",
+        react: p.get("react") || saved.react || ""
+      };
+    }
+
+    function applyAll(state, save = true) {
+      const kick = (state.kick || "billyvfa").trim().replace(/^@/, "");
+      const cam = (state.cam || "").trim();
+      const react = (state.react || "").trim();
+
+      $("kickUser").value = kick;
+      $("camInput").value = cam;
+      $("reactInput").value = react;
+
+      const chatUrl = `https://kick.com/${kick}/chatroom`;
+      $("chatFrame").src = chatUrl;
+      $("chatLink").href = chatUrl;
+
+      if (cam) {
+        stopWebcam();
+        $("camFrame").src = toEmbed(cam);
+        $("camFrame").style.display = "block";
+      } else {
+        $("camFrame").style.display = "none";
+        $("camFrame").src = "";
+      }
+
+      const embedReact = toEmbed(react);
+      $("reactFrame").src = embedReact;
+      $("reactLink").href = react || "https://www.youtube.com";
+
+      if (save) {
+        try { localStorage.setItem("billy_react_v2", JSON.stringify({ kick, cam, react })); } catch {}
+      }
+      setStatus(`Aplicado: Kick=${kick} | Cámara=${cam ? "URL" : "Apagada/Webcam"} | Reacción=${react ? "Cargada" : "Vacía"}.`);
+    }
+
+    $("btnApply").addEventListener("click", () => {
+      applyAll({
+        kick: $("kickUser").value,
+        cam: $("camInput").value,
+        react: $("reactInput").value
+      });
+    });
+
+    $("btnWebcam").addEventListener("click", startWebcam);
+    $("btnStopCam").addEventListener("click", () => {
+      stopWebcam();
+      $("camFrame").style.display = "none";
+      $("camFrame").src = "";
+      setStatus("Cámara apagada.");
+    });
+
+    function openChatPop() {
+      const kick = ($("kickUser").value || "billyvfa").trim();
+      window.open(`https://kick.com/${kick}/chatroom`, "kickChatPop", "width=400,height=700");
+    }
+    $("btnChatPop").addEventListener("click", openChatPop);
+    $("btnChatPop2").addEventListener("click", openChatPop);
+
+    $("btnReactPop").addEventListener("click", () => {
+      const url = ($("reactInput").value || "https://www.youtube.com").trim();
+      window.open(url, "reactPop", "width=1100,height=720");
+    });
+
+    $("btnShare").addEventListener("click", () => {
+      const q = new URLSearchParams({
+        kick: ($("kickUser").value || "billyvfa").trim(),
+        cam: ($("camInput").value || "").trim(),
+        react: ($("reactInput").value || "").trim()
+      });
+      const shareUrl = `${location.origin}${location.pathname}?${q.toString()}`;
+      navigator.clipboard?.writeText(shareUrl);
+      setStatus("Link copiado: " + shareUrl);
+    });
+
+    applyAll(readState(), false);
+  </script>
+</body>
+</html>
