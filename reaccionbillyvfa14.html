@@ -6,16 +6,15 @@
   <title>BILLYVFA - Sala de Reacciones</title>
   <style>
     :root {
-      --bg: #07080a;
-      --panel: #0e1014;
-      --panel-2: #15181f;
-      --border: rgba(255, 255, 255, 0.82);
-      --border-soft: #2a2f3a;
-      --accent: #ffe600;
-      --accent-2: #cfd4dc;
+      --bg: #050505;
+      --panel: #0e0e0e;
+      --panel-2: #141414;
+      --border: #ffffff;
+      --border-soft: rgba(255, 255, 255, 0.22);
+      --yellow: #f6e600;
+      --text: #ffffff;
+      --muted: #b5b5b5;
       --kick: #53fc18;
-      --text: #f8fafc;
-      --muted: #b0b7c3;
     }
 
     * {
@@ -26,33 +25,30 @@
 
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(125deg, rgba(246, 230, 0, 0.14) 0%, transparent 18%, transparent 82%, rgba(246, 230, 0, 0.16) 100%),
+        radial-gradient(circle at 88% 12%, rgba(255, 255, 255, 0.08) 1px, transparent 1.5px),
+        radial-gradient(circle at 10% 88%, rgba(246, 230, 0, 0.10) 1px, transparent 1.5px);
+      background-size: 100% 100%, 14px 14px, 16px 16px;
       color: var(--text);
-      min-height: 100vh;
+      height: 100vh;
       display: flex;
       flex-direction: column;
-      background:
-        radial-gradient(circle at 8% 12%, rgba(255, 230, 0, 0.34), transparent 28%),
-        radial-gradient(circle at 92% 88%, rgba(255, 230, 0, 0.28), transparent 30%),
-        repeating-linear-gradient(
-          -45deg,
-          rgba(255, 255, 255, 0.04) 0px,
-          rgba(255, 255, 255, 0.04) 2px,
-          transparent 2px,
-          transparent 10px
-        ),
-        linear-gradient(135deg, #050607 0%, #111318 48%, #07080a 100%);
+      overflow: hidden;
     }
 
     /* Barra superior */
     header {
-      background: rgba(10, 12, 16, 0.92);
-      border-bottom: 2px solid var(--accent);
-      padding: 10px 16px;
+      background: rgba(8, 8, 8, 0.94);
+      border-bottom: 2px solid var(--yellow);
+      padding: 10px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
+      z-index: 10;
     }
 
     .brand {
@@ -61,29 +57,30 @@
       gap: 10px;
     }
 
-    .brand-dot {
-      width: 11px;
-      height: 11px;
-      background: var(--accent);
-      border-radius: 50%;
-      box-shadow: 0 0 10px var(--accent);
+    .brand-badge {
+      background: var(--yellow);
+      color: #000;
+      font-weight: 900;
+      font-size: 0.78rem;
+      padding: 3px 8px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      transform: skewX(-10deg);
     }
 
     .brand h1 {
-      font-size: 1.08rem;
-      font-weight: 800;
-      letter-spacing: 0.6px;
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 0.8px;
       text-transform: uppercase;
     }
 
     .brand span {
-      font-size: 0.74rem;
-      color: #07080a;
-      background: var(--accent);
-      font-weight: 700;
+      font-size: 0.75rem;
+      color: var(--muted);
+      border: 1px solid var(--border-soft);
       padding: 2px 8px;
       border-radius: 4px;
-      text-transform: uppercase;
     }
 
     .socials {
@@ -95,241 +92,435 @@
 
     .btn {
       text-decoration: none;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
-      padding: 6px 11px;
-      border-radius: 4px;
+      padding: 6px 10px;
+      border-radius: 3px;
       border: 1px solid var(--border-soft);
-      background: var(--panel-2);
+      background: #171717;
       color: var(--text);
       cursor: pointer;
       transition: 0.15s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
     }
 
     .btn:hover {
-      border-color: var(--accent);
-      color: var(--accent);
+      border-color: var(--yellow);
+      color: var(--yellow);
     }
 
     .btn-kick {
-      background: var(--accent);
-      color: #07080a;
-      border-color: var(--accent);
+      background: var(--kick);
+      color: #000;
+      border-color: var(--kick);
     }
 
     .btn-kick:hover {
-      background: var(--kick);
-      border-color: var(--kick);
-      color: #07080a;
+      background: #6bff38;
+      color: #000;
+      border-color: #6bff38;
     }
 
-    /* Layout inspirado en tu referencia (paneles con borde blanco y fondo grunge) */
+    .btn-yellow {
+      background: var(--yellow);
+      color: #000;
+      border-color: var(--yellow);
+    }
+
+    .btn-yellow:hover {
+      background: #fff033;
+      color: #000;
+    }
+
+    /* Grilla principal inspirada en la imagen de referencia */
     main {
       flex: 1;
-      padding: 14px;
       display: grid;
-      grid-template-columns: 1.65fr 0.85fr;
-      gap: 14px;
+      grid-template-columns: 1fr 360px;
+      gap: 12px;
+      padding: 12px;
       min-height: 0;
     }
 
-    .left-col,
-    .right-col {
+    /* Columna izquierda (Reproductor principal) */
+    .left-col {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 10px;
+      min-width: 0;
       min-height: 0;
     }
 
-    .panel {
-      background:
-        radial-gradient(circle at 100% 0%, rgba(207, 212, 220, 0.12), transparent 36%),
-        linear-gradient(160deg, rgba(16, 19, 24, 0.95), rgba(7, 8, 10, 0.97));
+    .box {
+      background: var(--panel);
       border: 2px solid var(--border);
-      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.9), 0 10px 26px rgba(0, 0, 0, 0.55);
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      min-height: 0;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.8);
     }
 
-    .panel-header {
-      padding: 8px 12px;
-      background: rgba(0, 0, 0, 0.65);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.22);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      font-size: 0.82rem;
-      font-weight: 700;
+    .player-box {
+      flex: 1;
     }
 
     .toolbar {
-      padding: 8px 12px;
-      background: rgba(12, 14, 19, 0.92);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      background: var(--panel-2);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 7px 10px;
       display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
       align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
-    input,
-    select {
-      background: #0b0d12;
-      border: 1px solid #3a4150;
+    .toolbar input,
+    .toolbar select {
+      background: #080808;
+      border: 1px solid var(--border-soft);
       color: var(--text);
-      padding: 6px 9px;
-      border-radius: 4px;
-      font-size: 0.8rem;
+      padding: 5px 9px;
+      border-radius: 3px;
+      font-size: 0.78rem;
+      outline: none;
     }
 
-    input {
+    .toolbar input {
       flex: 1;
-      min-width: 190px;
+      min-width: 180px;
     }
 
-    .player-panel {
-      flex: 1.15;
-      min-height: 280px;
+    .toolbar input:focus,
+    .toolbar select:focus {
+      border-color: var(--yellow);
     }
 
-    .player-frame {
+    .player-wrapper {
       flex: 1;
+      background: #000;
+      position: relative;
+      min-height: 0;
+    }
+
+    .player-wrapper iframe {
       width: 100%;
       height: 100%;
       border: none;
-      background: #000;
     }
 
-    .cam-panel {
-      flex: 0.95;
-      min-height: 240px;
+    .notice {
+      background: var(--panel-2);
+      border-top: 1px solid var(--border-soft);
+      padding: 6px 12px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
     }
 
-    .cam-stage {
-      position: relative;
+    /* Columna derecha: Arriba Cámara Virtual OBS, Abajo Chat Kick */
+    .right-col {
+      display: grid;
+      grid-template-rows: 220px 1fr;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .box-header {
+      background: var(--panel-2);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 7px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--yellow);
+      margin-right: 5px;
+    }
+
+    .status-dot.kick {
+      background: var(--kick);
+    }
+
+    /* Cámara Virtual OBS */
+    .cam-body {
       flex: 1;
       background: #000;
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
     }
 
-    video#obsCam {
+    .cam-body video {
       width: 100%;
       height: 100%;
       object-fit: cover;
       background: #000;
     }
 
-    .cam-status {
+    .cam-placeholder {
       position: absolute;
-      bottom: 8px;
-      left: 8px;
-      background: rgba(0, 0, 0, 0.78);
-      border: 1px solid var(--accent);
-      color: var(--accent);
-      padding: 3px 8px;
-      font-size: 0.73rem;
-      font-weight: 700;
-      border-radius: 3px;
-    }
-
-    .timer-panel {
-      min-height: 135px;
-    }
-
-    .timer-body {
-      flex: 1;
-      padding: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .timer-display {
-      font-size: 2rem;
-      font-weight: 900;
-      color: var(--accent);
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 1px;
-    }
-
-    .chat-panel {
-      flex: 1;
-      min-height: 460px;
-    }
-
-    .chat-frame {
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      border: none;
-      background: #07080a;
-    }
-
-    .chat-footer {
-      padding: 10px;
-      background: rgba(0, 0, 0, 0.75);
-      border-top: 1px solid rgba(255, 255, 255, 0.2);
       text-align: center;
+      padding: 12px;
       font-size: 0.76rem;
       color: var(--muted);
     }
 
-    .chat-footer a {
-      display: inline-block;
-      margin-top: 6px;
+    .cam-controls {
+      background: var(--panel-2);
+      border-top: 1px solid var(--border-soft);
+      padding: 6px 8px;
+      display: flex;
+      gap: 6px;
+      align-items: center;
     }
 
-    @media (max-width: 980px) {
+    .cam-controls select {
+      flex: 1;
+      min-width: 0;
+      background: #080808;
+      border: 1px solid var(--border-soft);
+      color: var(--text);
+      padding: 4px 6px;
+      font-size: 0.74rem;
+      border-radius: 3px;
+    }
+
+    /* Chat de Kick */
+    .chat-frame {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #0b0e11;
+    }
+
+    .chat-footer {
+      background: var(--panel-2);
+      border-top: 1px solid var(--border-soft);
+      padding: 7px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    /* Responsive para móviles */
+    @media (max-width: 960px) {
+      body {
+        height: auto;
+        overflow-y: auto;
+      }
       main {
         grid-template-columns: 1fr;
       }
-      .player-panel,
-      .cam-panel {
-        min-height: 240px;
+      .player-wrapper {
+        aspect-ratio: 16 / 9;
       }
-      .chat-panel {
-        min-height: 420px;
+      .right-col {
+        grid-template-rows: 230px 460px;
       }
     }
   </style>
 </head>
 <body>
 
+  <!-- Barra superior con todas tus redes como BILLYVFA -->
   <header>
     <div class="brand">
-      <div class="brand-dot"></div>
+      <div class="brand-badge">LIVE</div>
       <h1>BILLYVFA</h1>
-      <span>Reacciones en Vivo</span>
+      <span>Sala de Reacciones</span>
     </div>
 
-    <div class="socials">
+    <nav class="socials">
       <a class="btn btn-kick" href="https://kick.com/billyvfa" target="_blank" rel="noopener">Kick</a>
-      <a class="btn" href="https://www.youtube.com/@BILLYVFA" target="_blank" rel="noopener">YouTube</a>
+      <a class="btn" href="https://www.youtube.com/@billyvfa" target="_blank" rel="noopener">YouTube</a>
       <a class="btn" href="https://www.tiktok.com/@billyvfa" target="_blank" rel="noopener">TikTok</a>
       <a class="btn" href="https://www.instagram.com/billyvfa" target="_blank" rel="noopener">Instagram</a>
       <a class="btn" href="https://x.com/billyvfa" target="_blank" rel="noopener">X</a>
       <a class="btn" href="https://www.facebook.com/billyvfa" target="_blank" rel="noopener">Facebook</a>
-    </div>
+    </nav>
   </header>
 
   <main>
-    <div class="left-col">
-      <!-- Bloque superior izquierdo: Reproductor / Sala -->
-      <section class="panel player-panel">
-        <div class="panel-header">
-          <span>Sala / Reproductor Externo</span>
-          <span style="color: var(--accent);">Sin DMCA en Kick</span>
-        </div>
+    <!-- Izquierda: Reproductor principal -->
+    <section class="left-col">
+      <div class="box player-box">
         <div class="toolbar">
           <input
             type="text"
             id="videoUrl"
-            placeholder="Pega enlace embed (ej. https://player.kick.com/billyvfa o
+            placeholder="Pega aquí el enlace embed de tu sala (Hyperbeam, YouTube, Kick...)"
+          />
+          <button class="btn btn-yellow" onclick="cargarVideo()">Cargar</button>
+          <button class="btn" onclick="verMiKick()">Mi Kick</button>
+          <button class="btn" onclick="recargarVideo()">↻ Recargar</button>
+        </div>
+
+        <div class="player-wrapper">
+          <iframe
+            id="reproductor"
+            src="https://player.kick.com/billyvfa"
+            allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+            allowfullscreen
+          ></iframe>
+        </div>
+
+        <div class="notice">
+          <span>¿No ves o no oyes? Toca el video o presiona "Recargar".</span>
+          <span style="color: var(--yellow); font-weight: 700;">BILLYVFA • OFICIAL</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Derecha: Arriba Cámara Virtual OBS, Abajo Chat Kick -->
+    <aside class="right-col">
+      <!-- Cámara Virtual de OBS -->
+      <div class="box">
+        <div class="box-header">
+          <span><span class="status-dot"></span>Cámara Virtual OBS</span>
+          <button class="btn" style="padding: 2px 7px; font-size: 0.68rem;" onclick="detenerCamara()">Apagar</button>
+        </div>
+
+        <div class="cam-body">
+          <video id="obsCam" autoplay playsinline muted></video>
+          <div class="cam-placeholder" id="camMsg">
+            Activa <strong>Iniciar cámara virtual</strong> en OBS y presiona el botón de abajo.
+          </div>
+        </div>
+
+        <div class="cam-controls">
+          <select id="camSelect">
+            <option value="">Selecciona cámara / OBS...</option>
+          </select>
+          <button class="btn btn-yellow" style="padding: 4px 8px; font-size: 0.72rem;" onclick="iniciarCamara()">
+            Conectar
+          </button>
+        </div>
+      </div>
+
+      <!-- Chat de Kick -->
+      <div class="box">
+        <div class="box-header">
+          <span><span class="status-dot kick"></span>Chat de Kick</span>
+          <span style="color: var(--kick);">En vivo</span>
+        </div>
+
+        <iframe
+          class="chat-frame"
+          src="https://kick.com/popout/billyvfa/chat"
+        ></iframe>
+
+        <div class="chat-footer">
+          <span>¿No te deja escribir aquí?</span>
+          <a class="btn btn-kick" style="padding: 4px 9px; font-size: 0.7rem;" href="https://kick.com/popout/billyvfa/chat" target="_blank" rel="noopener">
+            Escribir en Kick
+          </a>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const iframe = document.getElementById("reproductor");
+    const input = document.getElementById("videoUrl");
+    const videoEl = document.getElementById("obsCam");
+    const camSelect = document.getElementById("camSelect");
+    const camMsg = document.getElementById("camMsg");
+    let currentStream = null;
+
+    function cargarVideo() {
+      const url = input.value.trim();
+      if (!url) return;
+      iframe.src = url;
+    }
+
+    function verMiKick() {
+      iframe.src = "https://player.kick.com/billyvfa";
+    }
+
+    function recargarVideo() {
+      const actual = iframe.src;
+      iframe.src = "";
+      setTimeout(() => {
+        iframe.src = actual;
+      }, 150);
+    }
+
+    async function listarCamaras() {
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const videoDevices = devices.filter(d => d.kind === "videoinput");
+        camSelect.innerHTML = "";
+        if (videoDevices.length === 0) {
+          camSelect.innerHTML = '<option value="">No se detectaron cámaras</option>';
+          return;
+        }
+        videoDevices.forEach((device, idx) => {
+          const opt = document.createElement("option");
+          opt.value = device.deviceId;
+          opt.text = device.label || `Cámara ${idx + 1}`;
+          if (opt.text.toLowerCase().includes("obs")) {
+            opt.selected = true;
+          }
+          camSelect.appendChild(opt);
+        });
+      } catch (err) {
+        camMsg.textContent = "Permite el acceso a la cámara para listar dispositivos.";
+      }
+    }
+
+    async function iniciarCamara() {
+      detenerCamara();
+      try {
+        const deviceId = camSelect.value;
+        const constraints = {
+          video: deviceId ? { deviceId: { exact: deviceId } } : true,
+          audio: false
+        };
+        currentStream = await navigator.mediaDevices.getUserMedia(constraints);
+        videoEl.srcObject = currentStream;
+        camMsg.style.display = "none";
+        await listarCamaras();
+      } catch (err) {
+        camMsg.style.display = "block";
+        camMsg.textContent = "No se pudo conectar. Revisa permisos o si OBS Virtual Camera está activa.";
+      }
+    }
+
+    function detenerCamara() {
+      if (currentStream) {
+        currentStream.getTracks().forEach(t => t.stop());
+        currentStream = null;
+      }
+      videoEl.srcObject = null;
+      camMsg.style.display = "block";
+      camMsg.innerHTML = 'Activa <strong>Iniciar cámara virtual</strong> en OBS y presiona <strong>Conectar</strong>.';
+    }
+
+    // Intentar listar cámaras al cargar
+    if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
+      listarCamaras();
+    }
+  </script>
+
+</body>
+</html>
