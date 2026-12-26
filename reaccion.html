@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BillyVFA - Sala de Reacción</title>
+  <style>
+    :root {
+      --bg-main: #0b0d10;
+      --bg-panel: #14181f;
+      --accent: #53fc18; /* Verde Kick */
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border: #252c38;
+      --left-width: 380px; /* Cambia este valor si quieres la columna izquierda más ancha */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Barra superior */
+    header {
+      height: 54px;
+      background-color: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: 0.5px;
+    }
+
+    .brand span.dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      background-color: #202631;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    button:hover {
+      background-color: #2c3545;
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      background-color: var(--accent);
+      color: #0b0d10;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover {
+      filter: brightness(0.92);
+    }
+
+    /* Contenedor principal */
+    .layout {
+      display: grid;
+      grid-template-columns: var(--left-width) 1fr;
+      gap: 10px;
+      padding: 10px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    /* Columna izquierda: Cámara arriba + Chat abajo */
+    .left-column {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .box {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .box-header {
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      background-color: #10141a;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Recuadro de la cámara / stream */
+    .cam-box {
+      flex: 0 0 220px; /* Altura del recuadro de la cámara */
+    }
+
+    /* Recuadro del chat */
+    .chat-box {
+      flex: 1;
+      min-height: 0;
+    }
+
+    /* Recuadro derecho: Contenido de reacción */
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .react-box {
+      flex: 1;
+      min-height: 0;
+    }
+
+    iframe, video {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background-color: #000;
+      display: block;
+    }
+
+    .placeholder {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: var(--text-muted);
+      padding: 24px;
+      text-align: center;
+      background: #0d1015;
+    }
+
+    .placeholder h2 {
+      color: var(--text-main);
+      font-size: 1.2rem;
+    }
+
+    /* Panel modal de configuración */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 520px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal h3 {
+      font-size: 1.1rem;
+      color: var(--accent);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .field input {
+      background-color: #0b0d10;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 11px;
+      font-size: 0.9rem;
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .field small {
+      color: #6b7280;
+      font-size: 0.75rem;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    /* Responsive para celulares */
+    @media (max-width: 860px) {
+      body {
+        height: auto;
+        overflow: auto;
+      }
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .cam-box {
+        height: 220px;
+      }
+      .chat-box {
+        height: 420px;
+      }
+      .react-box {
+        height: 360px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <span class="dot"></span>
+      <span id="pageTitle">BillyVFA • Sala de Reacción</span>
+    </div>
+    <div class="header-actions">
+      <button onclick="openConfig()">Configurar / Editar</button>
+      <button onclick="shareCurrentLink()" class="primary">Copiar link</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Columna Izquierda: Cámara arriba + Chat abajo -->
+    <section class="left-column">
+      <div class="box cam-box">
+        <div class="box-header">
+          <span>Cámara / En vivo</span>
+          <span id="camLabel">Kick</span>
+        </div>
+        <div id="camContainer" style="flex:1; min-height:0; display:flex;">
+          <!-- Se llena automáticamente con JS -->
+        </div>
+      </div>
+
+      <div class="box chat-box">
+        <div class="box-header">
+          <span>Chat en vivo (Kick)</span>
+          <a id="chatExternalLink" href="https://kick.com/billyvfa/chatroom" target="_blank" style="color: var(--accent); text-decoration:none;">Abrir aparte</a>
+        </div>
+        <iframe id="chatFrame" src="" allow="autoplay; fullscreen"></iframe>
+      </div>
+    </section>
+
+    <!-- Columna Derecha: Recuadro de Reacción -->
+    <section class="right-column">
+      <div class="box react-box">
+        <div class="box-header">
+          <span>Contenido de Reacción</span>
+          <a id="reactExternalLink" href="#" target="_blank" style="color: var(--accent); text-decoration:none; display:none;">Abrir enlace directo</a>
+        </div>
+        <div id="reactContainer" style="flex:1; min-height:0; display:flex;">
+          <div class="placeholder">
+            <h2>Listo para reaccionar</h2>
+            <p>Haz clic en <strong>"Configurar / Editar"</strong> arriba para pegar el enlace de YouTube, partido, anime o cualquier web que quieras ver aquí.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal de Configuración -->
+  <div id="configModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Configurar Sala de Reacción</h3>
+
+      <div class="field">
+        <label>Título de la página</label>
+        <input type="text" id="inputTitle" placeholder="BillyVFA • Sala de Reacción" />
+      </div>
+
+      <div class="field">
+        <label>Usuario de Kick (para tu chat y tu cámara/stream)</label>
+        <input type="text" id="inputKickUser" placeholder="billyvfa" />
+      </div>
+
+      <div class="field">
+        <label>URL personalizada de Cámara (Opcional - VDO.Ninja o OBS stream)</label>
+        <input type="text" id="inputCamUrl" placeholder="Déjalo vacío para mostrar tu stream de Kick" />
+        <small>Si usas VDO.Ninja desde OBS para mostrar SOLO tu cámara sin retraso, pega aquí tu link de View de VDO.Ninja.</small>
+      </div>
+
+      <div class="field">
+        <label>URL del contenido a reaccionar (Derecha)</label>
+        <input type="text" id="inputReactUrl" placeholder="https://www.youtube.com/watch?v=... o enlace embed" />
+        <small>Soporta enlaces normales de YouTube automáticamente. También puedes pegar cualquier URL de iframe.</small>
+      </div>
+
+      <div class="modal-footer">
+        <button onclick="closeConfig()">Cancelar</button>
+        <button onclick="saveConfig()" class="primary">Guardar y Aplicar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIG
