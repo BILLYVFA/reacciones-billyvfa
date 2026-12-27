@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BillyVFA | En Directo</title>
+  <style>
+    :root {
+      --bg-black: #0a0a0a;
+      --card-black: #111111;
+      --accent-yellow: #ffd600;
+      --accent-yellow-hover: #ffea00;
+      --border-white: #ffffff;
+      --text-white: #ffffff;
+      --text-muted: #bdbdbd;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-black);
+      color: var(--text-white);
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-image:
+        linear-gradient(rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.72)),
+        url('bg.jpg'); /* Renombra tu imagen de fondo negro/amarillo/blanco a bg.jpg */
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+
+    /* HEADER / BARRA SUPERIOR */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 24px;
+      background: rgba(10, 10, 10, 0.92);
+      border-bottom: 3px solid var(--accent-yellow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand img {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--accent-yellow);
+    }
+
+    .brand-info h1 {
+      font-size: 1.4rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--accent-yellow);
+      line-height: 1.1;
+    }
+
+    .brand-info span {
+      font-size: 0.8rem;
+      color: var(--text-white);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-yellow);
+      display: inline-block;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.2); }
+    }
+
+    /* REDES SOCIALES */
+    .socials {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .social-btn {
+      text-decoration: none;
+      color: #000000;
+      background: var(--text-white);
+      border: 2px solid var(--border-white);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      transition: all 0.2s ease;
+    }
+
+    .social-btn:hover {
+      background: var(--accent-yellow);
+      border-color: var(--accent-yellow);
+      transform: translateY(-2px);
+    }
+
+    .social-btn.kick-btn {
+      background: var(--accent-yellow);
+      border-color: var(--accent-yellow);
+    }
+
+    /* LAYOUT PRINCIPAL (EXACTO A TU IMAGEN DE REFERENCIA) */
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.85fr 1fr;
+      gap: 16px;
+      padding: 16px 24px;
+      max-width: 1600px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .left-column,
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* CONTENEDORES ESTILO OVERLAY */
+    .panel {
+      background: rgba(12, 12, 12, 0.92);
+      border: 2px solid var(--border-white);
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+    }
+
+    .panel-header {
+      background: #000000;
+      border-bottom: 2px solid var(--accent-yellow);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .panel-header .tag {
+      background: var(--accent-yellow);
+      color: #000000;
+      padding: 2px 8px;
+      border-radius: 3px;
+      font-size: 0.72rem;
+    }
+
+    /* PANEL IZQUIERDO SUPERIOR: STREAM DE KICK */
+    .kick-stream-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000000;
+    }
+
+    .kick-stream-box iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* PANEL IZQUIERDO INFERIOR: VIDEO EXCLUSIVO EN VERCEL (NO EN OBS) */
+    .vercel-video-box {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 280px;
+    }
+
+    .video-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #141414;
+      border-bottom: 1px solid #2b2b2b;
+    }
+
+    .video-controls input {
+      flex: 1;
+      min-width: 180px;
+      background: #000000;
+      color: var(--text-white);
+      border: 1px solid var(--border-white);
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-size: 0.82rem;
+    }
+
+    .btn {
+      background: var(--accent-yellow);
+      color: #000000;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: background 0.2s;
+    }
+
+    .btn:hover {
+      background: var(--accent-yellow-hover);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text-white);
+      border: 1px solid var(--border-white);
+    }
+
+    .btn-outline:hover {
+      background: var(--text-white);
+      color: #000000;
+    }
+
+    .video-stage {
+      flex: 1;
+      position: relative;
+      background: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 240px;
+    }
+
+    .video-stage iframe,
+    .video-stage video {
+      width: 100%;
+      height: 100%;
+      min-height: 240px;
+      border: 0;
+      object-fit: contain;
+    }
+
+    .video-placeholder {
+      text-align: center;
+      padding: 20px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* PANEL DERECHO SUPERIOR: CÁMARA / OBS VIRTUAL CAMERA */
+    .camera-box {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .camera-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .camera-stage video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1); /* Modo espejo; quita si no lo quieres */
+    }
+
+    .camera-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 10px;
+      background: #141414;
+      border-top: 1px solid #2b2b2b;
+    }
+
+    .camera-controls select {
+      flex: 1;
+      min-width: 140px;
+      background: #000000;
+      color: var(--text-white);
+      border: 1px solid var(--border-white);
+      padding: 5px 8px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+    }
+
+    /* PANEL DERECHO INFERIOR: CHAT DE KICK */
+    .chat-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 420px;
+    }
+
+    .chat-box iframe {
+      width: 100%;
+      flex: 1;
+      min-height: 420px;
+      border: 0;
+      background: #0b0e0f;
+    }
+
+    footer {
+      text-align: center;
+      padding: 12px 16px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: rgba(10, 10, 10, 0.92);
+      border-top: 2px solid var(--accent-yellow);
+    }
+
+    footer strong {
+      color: var(--accent-yellow);
+    }
+
+    /* RESPONSIVE PARA MÓVILES */
+    @media (max-width: 960px) {
+      main {
+        grid-template-columns: 1fr;
+        padding: 12px;
+      }
+      .chat-box iframe {
+        min-height: 460px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ENCABEZADO -->
+  <header>
+    <div class="brand">
+      <!-- Renombra tu avatar a avatar.png y súbelo junto a este index.html -->
+      <img src="avatar.png" alt="BillyVFA" onerror="this.style.display='none'" />
+      <div class="brand-info">
+        <h1>BillyVFA</h1>
+        <span><i class="live-dot"></i> En directo por Kick • Reacciones &amp; Fútbol</span>
+      </div>
+    </div>
+
+    <!-- REDES SOCIALES (EDITA TUS ENLACES AQUÍ SI ALGUNO CAMBIA) -->
+    <nav class="socials" aria-label="Redes sociales">
+      <a class="social-btn kick-btn" href="https://kick.com/billyvfa" target="_blank" rel="noopener">Kick</a>
+      <a class="social-btn" href="https://www.youtube.com/@billyvfa" target="_blank" rel="noopener">YouTube</a>
+      <a class="social-btn" href="https://www.instagram.com/billyvfa" target="_blank" rel="noopener">Instagram</a>
+      <a class="social-btn" href="https://x.com/billyvfa" target="_blank" rel="noopener">X</a>
+      <a class="social-btn" href="https://www.facebook.com/billyvfa" target="_blank" rel="noopener">Facebook</a>
+      <a class="social-btn" href="https://www.tiktok.com/@billyvfa" target="_blank" rel="noopener">TikTok</a>
+    </nav>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main>
+    <!-- COLUMNA IZQUIERDA -->
+    <section class="left-column">
+      <!-- 1. STREAM DE KICK (SE ACTIVA AUTOMÁTICO AL PRENDER OBS) -->
+      <div class="panel">
+        <div class="panel-header">
+          <span>Stream en vivo</span>
+          <span class="tag">Kick / billyvfa</span>
+        </div>
+        <div class="kick-stream-box">
+          <iframe
+            id="kickPlayer"
+            src="https://player.kick.com/billyvfa?autoplay=true&muted=false"
+            allow="autoplay; fullscreen; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+        </div>
+      </div>
+
+      <!-- 2. VIDEO EXCLUSIVO EN VERCEL (NO SALE EN TU STREAM DE OBS) -->
+      <div class="panel vercel-video-box">
+        <div class="panel-header">
+          <span>Video exclusivo en la web</span>
+          <span class="tag">Solo Vercel</span>
+        </div>
+        <div class="video-controls">
+          <input
+            type="text"
+            id="videoUrlInput"
+            placeholder="Pega enlace de YouTube, Kick clip o archivo .mp4"
+          />
+          <button class="btn" onclick="loadCustomVideo()">Cargar</button>
+          <label class="btn btn-outline" for="localVideoFile" style="cursor:pointer;">
+            Subir MP4
+          </label>
+          <input type="file" id="localVideoFile" accept="video/*" style="display:none;" onchange="loadLocalVideo(event)" />
+        </div>
+        <div class="video-stage" id="videoStage">
+          <div class="video-placeholder">
+            Pega arriba un link de YouTube / MP4 o sube un video local para reproducirlo aquí sin que salga en OBS.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLUMNA DERECHA -->
+    <aside class="right-column">
+      <!-- 3. CÁMARA EN VIVO (OBS VIRTUAL CAMERA / WEBCAM) -->
+      <div class="panel camera-box">
+        <div class="panel-header">
+          <span>Mi Cámara</span>
+          <span class="tag">OBS Virtual</span>
+        </div>
+        <div class="camera-stage">
+          <video id="cameraPreview" autoplay playsinline muted></video>
+          <div id="cameraPlaceholder" class="video-placeholder" style="position:absolute;">
+            Pulsa "Activar" y elige <strong>OBS Virtual Camera</strong>.
+          </div>
+        </div>
+        <div class="camera-controls">
+          <select id="cameraSelect" title="Seleccionar cámara">
+            <option value="">Seleccionar cámara...</option>
+          </select>
+          <button class="btn" onclick="startCamera()">Activar</button>
+          <button class="btn btn-outline" onclick="stopCamera()">Apagar</button>
+        </div>
+      </div>
+
+      <!-- 4. CHAT DE KICK -->
+      <div class="panel chat-box">
+        <div class="panel-header">
+          <span>Chat en vivo</span>
+          <span class="tag">Kick Chat</span>
+        </div>
+        <iframe
+          id="kickChat"
+          src="https://kick.com/billyvfa/chatroom"
+          title="Chat de Kick BillyVFA">
+        </iframe>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    © <span id="year"></span> <strong>BillyVFA</strong> • Todos los derechos reservados.
+  </footer>
+
+  <script>
+    // Año automático
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // =========================================
+    // CÁMARA / OBS VIRTUAL CAMERA
+    // =========================================
+    let currentStream = null;
+    const cameraPreview = document.getElementById('cameraPreview');
+    const cameraSelect = document.getElementById('cameraSelect');
+    const cameraPlaceholder = document.getElementById('cameraPlaceholder');
+
+    async function listCameras() {
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const videoDevices = devices.filter(d => d.kind === 'videoinput');
+        cameraSelect.innerHTML = '';
+
+        if (videoDevices.length === 0) {
+          cameraSelect.innerHTML = '<option value="">No se detectaron cámaras</option>';
+          return;
+        }
+
+        videoDevices.forEach((device, i) => {
+          const opt = document.createElement('option');
+          opt.value = device.deviceId;
+          opt.textContent = device.label || `Cámara ${i + 1}`;
+          if (device.label.toLowerCase().includes('obs')) {
+            opt.selected = true;
+          }
+          cameraSelect.appendChild(opt);
+        });
+      } catch (err) {
+        console.error('Error listando cámaras:', err);
+      }
+    }
+
+    async function startCamera() {
+      stopCamera();
+      try {
+        const selectedId = cameraSelect.value;
+        const constraints = {
+          video: selectedId ? { deviceId: { exact: selectedId } } : true,
+          audio: false
+        };
+        currentStream = await navigator.mediaDevices.getUserMedia(constraints);
+        cameraPreview.srcObject = currentStream;
+        cameraPlaceholder.style.display = 'none';
+        await listCameras();
+      } catch (err) {
+        alert('No se pudo acceder a la cámara. Asegúrate de dar permisos en el navegador y tener OBS Virtual Camera activa.');
+        console.error(err);
+      }
+    }
+
+    function stopCamera() {
+      if (currentStream) {
+        currentStream.getTracks().forEach(track => track.stop());
+        currentStream = null;
+      }
+      cameraPreview.srcObject = null;
+      cameraPlaceholder.style.display = 'block';
+    }
+
+    // Recargar si el usuario cambia de cámara en el selector
+    cameraSelect.addEventListener('change', () => {
+      if (currentStream) startCamera();
+    });
+
+    // =========================================
+    // VIDEO EXCLUSIVO EN VERCEL (NO EN OBS)
+    // =========================================
+    function extractYouTubeId(url) {
+      const regExp = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+      const match = url.match(regExp);
+      return match ? match[1] : null;
+    }
+
+    function loadCustomVideo() {
+      const url = document.getElementById('videoUrlInput').value.trim();
+      const stage = document.getElementById('videoStage');
+      if (!url) return;
+
+      const ytId = extractYouTubeId(url);
+      if (ytId) {
+        stage.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+        return;
+      }
+
+      if (url.match(/\.(mp4|webm|ogg)(\?.*)?$/i)) {
+        stage.innerHTML = `<video src="${url}" controls autoplay playsinline></video>`;
+        return;
+      }
+
+      // Intento genérico de iframe
+      stage.innerHTML = `<iframe src="${url}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+    }
+
+    function loadLocalVideo(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const stage = document.getElementById('videoStage');
+      const objectUrl = URL.createObjectURL(file);
+      stage.innerHTML = `<video src="${objectUrl}" controls autoplay playsinline></video>`;
+    }
+
+    // Inicializar lista de cámaras al cargar
+    if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
+      listCameras();
+    }
+  </script>
+</body>
+</html>
