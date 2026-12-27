@@ -13,6 +13,9 @@
       --border-white: #ffffff;
       --text-white: #ffffff;
       --text-muted: #bdbdbd;
+      --cam-scale: 1;
+      --cam-pos-x: 50%;
+      --cam-pos-y: 50%;
     }
 
     * {
@@ -30,7 +33,7 @@
       flex-direction: column;
       background-image:
         linear-gradient(rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.72)),
-        url('bg.jpg'); /* Renombra tu imagen de fondo negro/amarillo/blanco a bg.jpg */
+        url('bg.jpg');
       background-size: cover;
       background-position: center;
       background-attachment: fixed;
@@ -123,7 +126,7 @@
       border-color: var(--accent-yellow);
     }
 
-    /* LAYOUT PRINCIPAL (EXACTO A TU IMAGEN DE REFERENCIA) */
+    /* LAYOUT PRINCIPAL */
     main {
       flex: 1;
       display: grid;
@@ -175,22 +178,8 @@
       font-size: 0.72rem;
     }
 
-    /* PANEL IZQUIERDO SUPERIOR: STREAM DE KICK */
-    .kick-stream-box {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #000000;
-    }
-
-    .kick-stream-box iframe {
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
-
-    /* PANEL IZQUIERDO INFERIOR: VIDEO EXCLUSIVO EN VERCEL (NO EN OBS) */
-    .vercel-video-box {
+    /* PANEL IZQUIERDO SUPERIOR: VIDEO A REACCIONAR */
+    .react-video-box {
       display: flex;
       flex-direction: column;
       flex: 1;
@@ -228,6 +217,10 @@
       cursor: pointer;
       text-transform: uppercase;
       transition: background 0.2s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .btn:hover {
@@ -271,7 +264,21 @@
       font-size: 0.9rem;
     }
 
-    /* PANEL DERECHO SUPERIOR: CÁMARA / OBS VIRTUAL CAMERA */
+    /* PANEL IZQUIERDO INFERIOR: STREAM DE KICK */
+    .kick-stream-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000000;
+    }
+
+    .kick-stream-box iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* PANEL DERECHO SUPERIOR: CAMARA VIRTUAL OBS */
     .camera-box {
       display: flex;
       flex-direction: column;
@@ -292,7 +299,10 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transform: scaleX(-1); /* Modo espejo; quita si no lo quieres */
+      object-position: var(--cam-pos-x) var(--cam-pos-y);
+      transform: scaleX(-1) scale(var(--cam-scale));
+      transform-origin: center center;
+      transition: transform 0.12s ease-out;
     }
 
     .camera-controls {
@@ -315,6 +325,30 @@
       font-size: 0.78rem;
     }
 
+    .camera-size-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      background: #0e0e0e;
+      border-top: 1px solid #262626;
+      font-size: 0.76rem;
+      color: var(--text-white);
+    }
+
+    .camera-size-bar input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent-yellow);
+      cursor: pointer;
+    }
+
+    .camera-size-val {
+      min-width: 44px;
+      text-align: right;
+      color: var(--accent-yellow);
+      font-weight: 700;
+    }
+
     /* PANEL DERECHO INFERIOR: CHAT DE KICK */
     .chat-box {
       flex: 1;
@@ -323,12 +357,53 @@
       min-height: 420px;
     }
 
-    .chat-box iframe {
+    .chat-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 6px 10px;
+      background: #141414;
+      border-bottom: 1px solid #2b2b2b;
+    }
+
+    .chat-stage {
+      position: relative;
+      flex: 1;
+      min-height: 380px;
+      background: #0b0e0f;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-stage iframe {
       width: 100%;
       flex: 1;
-      min-height: 420px;
+      min-height: 380px;
       border: 0;
       background: #0b0e0f;
+    }
+
+    .chat-fallback {
+      display: none;
+      flex: 1;
+      padding: 16px;
+      text-align: center;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+      background: #0b0e0f;
+    }
+
+    .chat-fallback.active {
+      display: flex;
+    }
+
+    .chat-fallback p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      max-width: 320px;
+      line-height: 1.4;
     }
 
     footer {
@@ -344,13 +419,12 @@
       color: var(--accent-yellow);
     }
 
-    /* RESPONSIVE PARA MÓVILES */
     @media (max-width: 960px) {
       main {
         grid-template-columns: 1fr;
         padding: 12px;
       }
-      .chat-box iframe {
+      .chat-stage iframe {
         min-height: 460px;
       }
     }
@@ -361,7 +435,6 @@
   <!-- ENCABEZADO -->
   <header>
     <div class="brand">
-      <!-- Renombra tu avatar a avatar.png y súbelo junto a este index.html -->
       <img src="avatar.png" alt="BillyVFA" onerror="this.style.display='none'" />
       <div class="brand-info">
         <h1>BillyVFA</h1>
@@ -369,7 +442,7 @@
       </div>
     </div>
 
-    <!-- REDES SOCIALES (EDITA TUS ENLACES AQUÍ SI ALGUNO CAMBIA) -->
+    <!-- REDES SOCIALES -->
     <nav class="socials" aria-label="Redes sociales">
       <a class="social-btn kick-btn" href="https://kick.com/billyvfa" target="_blank" rel="noopener">Kick</a>
       <a class="social-btn" href="https://www.youtube.com/@billyvfa" target="_blank" rel="noopener">YouTube</a>
@@ -382,9 +455,34 @@
 
   <!-- CONTENIDO PRINCIPAL -->
   <main>
-    <!-- COLUMNA IZQUIERDA -->
+    <!-- COLUMNA IZQUIERDA: 1) VIDEO A REACCIONAR ARRIBA, 2) STREAM DE KICK ABAJO -->
     <section class="left-column">
-      <!-- 1. STREAM DE KICK (SE ACTIVA AUTOMÁTICO AL PRENDER OBS) -->
+      <!-- 1. VIDEO PARA REACCIONAR (ARRIBA) -->
+      <div class="panel react-video-box">
+        <div class="panel-header">
+          <span>Video para reaccionar</span>
+          <span class="tag">Reacción</span>
+        </div>
+        <div class="video-controls">
+          <input
+            type="text"
+            id="videoUrlInput"
+            placeholder="Pega aquí el link del video a reaccionar (YouTube o .mp4)"
+          />
+          <button class="btn" onclick="loadCustomVideo()">Cargar</button>
+          <label class="btn btn-outline" for="localVideoFile" style="cursor:pointer;">
+            Subir MP4
+          </label>
+          <input type="file" id="localVideoFile" accept="video/*" style="display:none;" onchange="loadLocalVideo(event)" />
+        </div>
+        <div class="video-stage" id="videoStage">
+          <div class="video-placeholder">
+            Pega arriba el enlace del video a reaccionar o sube un archivo MP4.
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. STREAM DE KICK (ABAJO) -->
       <div class="panel">
         <div class="panel-header">
           <span>Stream en vivo</span>
@@ -399,40 +497,15 @@
           </iframe>
         </div>
       </div>
-
-      <!-- 2. VIDEO EXCLUSIVO EN VERCEL (NO SALE EN TU STREAM DE OBS) -->
-      <div class="panel vercel-video-box">
-        <div class="panel-header">
-          <span>Video exclusivo en la web</span>
-          <span class="tag">Solo Vercel</span>
-        </div>
-        <div class="video-controls">
-          <input
-            type="text"
-            id="videoUrlInput"
-            placeholder="Pega enlace de YouTube, Kick clip o archivo .mp4"
-          />
-          <button class="btn" onclick="loadCustomVideo()">Cargar</button>
-          <label class="btn btn-outline" for="localVideoFile" style="cursor:pointer;">
-            Subir MP4
-          </label>
-          <input type="file" id="localVideoFile" accept="video/*" style="display:none;" onchange="loadLocalVideo(event)" />
-        </div>
-        <div class="video-stage" id="videoStage">
-          <div class="video-placeholder">
-            Pega arriba un link de YouTube / MP4 o sube un video local para reproducirlo aquí sin que salga en OBS.
-          </div>
-        </div>
-      </div>
     </section>
 
-    <!-- COLUMNA DERECHA -->
+    <!-- COLUMNA DERECHA: 3) CAMARA VIRTUAL OBS ARRIBA, 4) CHAT DE KICK ABAJO -->
     <aside class="right-column">
-      <!-- 3. CÁMARA EN VIVO (OBS VIRTUAL CAMERA / WEBCAM) -->
+      <!-- 3. CAMARA VIRTUAL OBS -->
       <div class="panel camera-box">
         <div class="panel-header">
-          <span>Mi Cámara</span>
-          <span class="tag">OBS Virtual</span>
+          <span>Cámara Virtual OBS</span>
+          <span class="tag">Cámara</span>
         </div>
         <div class="camera-stage">
           <video id="cameraPreview" autoplay playsinline muted></video>
@@ -447,19 +520,49 @@
           <button class="btn" onclick="startCamera()">Activar</button>
           <button class="btn btn-outline" onclick="stopCamera()">Apagar</button>
         </div>
+        <!-- PARAMETRO DE TAMAÑO / ZOOM DE LA CAMARA VIRTUAL OBS -->
+        <div class="camera-size-bar">
+          <label for="obsCamScale">Tamaño cámara:</label>
+          <input
+            type="range"
+            id="obsCamScale"
+            min="0.6"
+            max="2.2"
+            step="0.05"
+            value="1"
+            oninput="setObsCameraSize(this.value)"
+          />
+          <span class="camera-size-val" id="obsCamScaleLabel">100%</span>
+          <button class="btn btn-outline" style="padding:3px 8px;font-size:0.7rem;" onclick="resetObsCameraSize()">Reset</button>
+        </div>
       </div>
 
       <!-- 4. CHAT DE KICK -->
       <div class="panel chat-box">
         <div class="panel-header">
-          <span>Chat en vivo</span>
-          <span class="tag">Kick Chat</span>
+          <span>Chat de Kick</span>
+          <span class="tag">En vivo</span>
         </div>
-        <iframe
-          id="kickChat"
-          src="https://kick.com/billyvfa/chatroom"
-          title="Chat de Kick BillyVFA">
-        </iframe>
+        <div class="chat-toolbar">
+          <button class="btn" style="padding:4px 9px;font-size:0.72rem;" onclick="reloadKickChat()">Recargar chat</button>
+          <button class="btn btn-outline" style="padding:4px 9px;font-size:0.72rem;" onclick="openKickChatPopup()">Ventana flotante</button>
+          <a class="btn btn-outline" style="padding:4px 9px;font-size:0.72rem;" href="https://kick.com/billyvfa/chatroom" target="_blank" rel="noopener">Abrir chat</a>
+        </div>
+        <div class="chat-stage" id="chatStage">
+          <iframe
+            id="kickChat"
+            src="https://kick.com/billyvfa/chatroom"
+            title="Chat de Kick BillyVFA"
+            onload="checkKickChatEmbed()">
+          </iframe>
+          <div class="chat-fallback" id="chatFallback">
+            <strong style="color:var(--accent-yellow);">Chat de Kick bloqueado en iframe</strong>
+            <p>
+              Kick puede impedir que su chat cargue incrustado dentro de algunas páginas. Ábrelo en ventana flotante para tenerlo visible en pantalla.
+            </p>
+            <button class="btn" onclick="openKickChatPopup()">Abrir chat flotante</button>
+          </div>
+        </div>
       </div>
     </aside>
   </main>
@@ -473,7 +576,31 @@
     document.getElementById('year').textContent = new Date().getFullYear();
 
     // =========================================
-    // CÁMARA / OBS VIRTUAL CAMERA
+    // PARAMETRO DE TAMAÑO CAMARA VIRTUAL OBS
+    // =========================================
+    const OBS_CAMERA_CONFIG = {
+      scale: 1.0, // Ajusta aquí el valor por defecto (ej. 1.0 = 100%, 1.25 = 125%)
+      posX: '50%',
+      posY: '50%'
+    };
+
+    function setObsCameraSize(val) {
+      const num = parseFloat(val) || 1;
+      document.documentElement.style.setProperty('--cam-scale', num);
+      document.getElementById('obsCamScale').value = num;
+      document.getElementById('obsCamScaleLabel').textContent = `${Math.round(num * 100)}%`;
+    }
+
+    function resetObsCameraSize() {
+      document.documentElement.style.setProperty('--cam-pos-x', OBS_CAMERA_CONFIG.posX);
+      document.documentElement.style.setProperty('--cam-pos-y', OBS_CAMERA_CONFIG.posY);
+      setObsCameraSize(OBS_CAMERA_CONFIG.scale);
+    }
+
+    resetObsCameraSize();
+
+    // =========================================
+    // CAMARA / OBS VIRTUAL CAMERA
     // =========================================
     let currentStream = null;
     const cameraPreview = document.getElementById('cameraPreview');
@@ -518,7 +645,7 @@
         cameraPlaceholder.style.display = 'none';
         await listCameras();
       } catch (err) {
-        alert('No se pudo acceder a la cámara. Asegúrate de dar permisos en el navegador y tener OBS Virtual Camera activa.');
+        alert('No se pudo acceder a la cámara. Revisa permisos del navegador y que OBS Virtual Camera esté activa.');
         console.error(err);
       }
     }
@@ -532,13 +659,12 @@
       cameraPlaceholder.style.display = 'block';
     }
 
-    // Recargar si el usuario cambia de cámara en el selector
     cameraSelect.addEventListener('change', () => {
       if (currentStream) startCamera();
     });
 
     // =========================================
-    // VIDEO EXCLUSIVO EN VERCEL (NO EN OBS)
+    // VIDEO PARA REACCIONAR
     // =========================================
     function extractYouTubeId(url) {
       const regExp = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
@@ -562,7 +688,6 @@
         return;
       }
 
-      // Intento genérico de iframe
       stage.innerHTML = `<iframe src="${url}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
     }
 
@@ -574,7 +699,54 @@
       stage.innerHTML = `<video src="${objectUrl}" controls autoplay playsinline></video>`;
     }
 
-    // Inicializar lista de cámaras al cargar
+    // =========================================
+    // CHAT DE KICK (EMBED + RESPALDO VISIBLE)
+    // =========================================
+    const kickChatIframe = document.getElementById('kickChat');
+    const chatFallback = document.getElementById('chatFallback');
+    let chatVerifyTimer = null;
+
+    function checkKickChatEmbed() {
+      clearTimeout(chatVerifyTimer);
+      chatVerifyTimer = setTimeout(() => {
+        try {
+          const doc = kickChatIframe.contentDocument;
+          if (!doc || !doc.body || doc.body.innerHTML.trim() === '') {
+            chatFallback.classList.add('active');
+          } else {
+            chatFallback.classList.remove('active');
+          }
+        } catch (e) {
+          // Si el navegador bloquea lectura cross-origin, comprobamos altura renderizada
+          if (kickChatIframe.clientHeight < 120) {
+            chatFallback.classList.add('active');
+          }
+        }
+      }, 2500);
+    }
+
+    function reloadKickChat() {
+      chatFallback.classList.remove('active');
+      kickChatIframe.src = `https://kick.com/billyvfa/chatroom?t=${Date.now()}`;
+      checkKickChatEmbed();
+    }
+
+    function openKickChatPopup() {
+      window.open(
+        'https://kick.com/billyvfa/chatroom',
+        'KickChatBillyVFA',
+        'width=420,height=720,menubar=no,toolbar=no,location=no,status=no'
+      );
+    }
+
+    // Detectar si tras 4s el iframe no muestra contenido real
+    setTimeout(() => {
+      try {
+        const rect = kickChatIframe.getBoundingClientRect();
+        if (rect.height === 0) chatFallback.classList.add('active');
+      } catch (_) {}
+    }, 4000);
+
     if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
       listCameras();
     }
