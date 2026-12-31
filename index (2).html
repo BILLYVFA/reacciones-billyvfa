@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel de Partido en Vivo - Estilo FotMob</title>
+  <style>
+    :root {
+      --bg-dark: rgba(8, 10, 12, 0.86);
+      --accent: #facc15;
+      --accent-2: #22c55e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.14);
+      --home: #facc15;
+      --away: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: #000 url("Gemini_Generated_Image_6f29919d3147011c.jpg") center/cover no-repeat fixed;
+      color: var(--text);
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Contenedores posicionados sobre los 4 marcos blancos de tu imagen */
+    .panel {
+      position: absolute;
+      background: var(--bg-dark);
+      backdrop-filter: blur(4px);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 14px;
+    }
+
+    /* Marco Superior Izquierdo: Cancha Interactiva y Alineaciones */
+    .panel-pitch {
+      left: 4.3%;
+      top: 4.2%;
+      width: 53.6%;
+      height: 43.3%;
+    }
+
+    /* Marco Inferior Izquierdo: Estadísticas Comparativas */
+    .panel-stats {
+      left: 4.3%;
+      top: 51.3%;
+      width: 53.6%;
+      height: 43.6%;
+    }
+
+    /* Marco Superior Derecho: Marcador y Control FotMob */
+    .panel-score {
+      left: 65.8%;
+      top: 4.2%;
+      width: 27.6%;
+      height: 25.5%;
+      justify-content: space-between;
+    }
+
+    /* Marco Inferior Derecho: Minuto a Minuto / Detalle de Jugador */
+    .panel-feed {
+      left: 65.8%;
+      top: 32.1%;
+      width: 27.6%;
+      height: 62.8%;
+    }
+
+    /* Encabezados */
+    .panel-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent);
+      font-weight: 800;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+    }
+
+    /* --- PANEL SCORE (Superior Derecho) --- */
+    .controls {
+      display: flex;
+      gap: 6px;
+    }
+    .controls input {
+      flex: 1;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    .controls button {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .controls button:hover { filter: brightness(1.1); }
+
+    .scoreboard {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      margin: 6px 0;
+    }
+    .team-box {
+      width: 36%;
+    }
+    .team-name {
+      font-size: 15px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .team-form {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .score-center {
+      width: 28%;
+    }
+    .score-num {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #fff;
+    }
+    .match-status {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-2);
+      display: inline-block;
+      margin-top: 2px;
+    }
+    .status-note {
+      font-size: 10px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* --- PANEL CANCHA INTERACTIVA (Superior Izquierdo) --- */
+    .pitch-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background: radial-gradient(circle at center, #14532d 0%, #064e3b 65%, #052e16 100%);
+      border: 2px solid rgba(255,255,255,0.4);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .pitch-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .player-dot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .player-dot:hover {
+      transform: translate(-50%, -50%) scale(1.18);
+      z-index: 10;
+    }
+    .jersey {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #000;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+    }
+    .jersey.home { background: var(--home); }
+    .jersey.away { background: var(--away); }
+    .player-label {
+      margin-top: 2px;
+      font-size: 9px;
+      font-weight: 700;
+      background: rgba(0,0,0,0.78);
+      padding: 1px 4px;
+      border-radius: 3px;
+      white-space: nowrap;
+      max-width: 72px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rating-pill {
+      position: absolute;
+      top: -6px;
+      right: -10px;
+      font-size: 8px;
+      font-weight: 800;
+      padding: 1px 3px;
+      border-radius: 3px;
+      background: #16a34a;
+      color: #fff;
+    }
+
+    /* --- PANEL ESTADÍSTICAS (Inferior Izquierdo) --- */
+    .stats-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-evenly;
+      gap: 6px;
+      padding-right: 4px;
+    }
+    .stat-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .stat-nums {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .stat-label {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+    .bar-bg {
+      height: 7px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex;
+    }
+    .bar-home {
+      background: var(--home);
+      height: 100%;
+      transition: width 0.4s ease;
+    }
+    .bar-away {
+      background: var(--away);
+      height: 100%;
+      transition: width 0.4s ease;
+    }
+
+    /* --- PANEL FEED & DETALLE JUGADOR (Inferior Derecho) --- */
+    .player-card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+    .player-card h4 {
+      color: var(--accent);
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+    .player-meta {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
+      font-size: 11px;
+      color: #e2e8f0;
+    }
+    .events-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 4px;
+    }
+    .event-item {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      background: rgba(255,255,255,0.04);
+      border-left: 3px solid var(--accent);
+      padding: 6px 8px;
+      border-radius: 0 4px 4px 0;
+      font-size: 11px;
+    }
+    .event-item.away { border-left-color: var(--away); }
+    .event-min {
+      font-weight: 800;
+      color: var(--accent);
+      min-width: 28px;
+    }
+
+    /* Scrollbar sutil */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.25); border-radius: 4px; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. CANCHA INTERACTIVA -->
+  <section class="panel panel-pitch">
+    <div class="panel-title">
+      <span>Cancha Interactiva y Alineaciones</span>
+      <span id="formations-label">4-3-3 vs 3-5-2</span>
+    </div>
+    <div class="pitch-wrap" id="pitch-wrap">
+      <!-- Líneas de cancha en SVG horizontal -->
+      <svg class="pitch-svg" viewBox="0 0 1000 500" preserveAspectRatio="none">
+        <line x1="500" y1="0" x2="500" y2="500" stroke="rgba(255,255,255,0.45)" stroke-width="3"/>
+        <circle cx="500" cy="250" r="65" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="3"/>
+        <circle cx="500" cy="250" r="4" fill="rgba(255,255,255,0.6)"/>
+        <!-- Área Izquierda -->
+        <rect x="0" y="100" width="145" height="300" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="3"/>
+        <rect x="0" y="175" width="52" height="150" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="3"/>
+        <!-- Área Derecha -->
+        <rect x="855" y="100" width="145" height="300" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="3"/>
+        <rect x="948" y="175" width="52" height="150" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="3"/>
+      </svg>
+      <div id="players-layer"></div>
+    </div>
+  </section>
+
+  <!-- 2. ESTADÍSTICAS DEL PARTIDO -->
+  <section class="panel panel-stats">
+    <div class="panel-title">
+      <span>Estadísticas en Tiempo Real</span>
+      <span id="league-label">Serie A (Demo)</span>
+    </div>
+    <div class="stats-list" id="stats-list"></div>
+  </section>
+
+  <!-- 3. MARCADOR Y CONEXIÓN FOTMOB -->
+  <section class="panel panel-score">
+    <div class="panel-title">
+      <span>Marcador</span>
+      <span id="live-dot">● EN VIVO</span>
+    </div>
+    <div class="scoreboard">
+      <div class="team-box">
+        <div class="team-name" id="home-name">Juventus</div>
+        <div class="team-form" id="home-form">4-3-3</div>
+      </div>
+      <div class="score-center">
+        <div class="score-num" id="score-num">2 - 1</div>
+        <div class="match-status" id="match-status">67'</div>
+      </div>
+      <div class="team-box">
+        <div class="team-name" id="away-name">Inter</div>
+        <div class="team-form" id="away-form">3-5-2</div>
+      </div>
+    </div>
+    <div class="controls">
+      <input type="text" id="fotmob-id" placeholder="Match ID de FotMob (ej: 4193490)" />
+      <button onclick="loadFotMobMatch()">Cargar</button>
+    </div>
+    <div class="status-note" id="api-status">Modo demo activo. Haz clic en un jugador de la cancha.</div>
+  </section>
+
+  <!-- 4. DETALLE DE JUGADOR Y MINUTO A MINUTO -->
+  <section class="panel panel-feed">
+    <div class="panel-title">
+      <span>Detalle y Eventos</span>
+      <span id="clock-now">Auto-refresh: 30s</span>
+    </div>
+    <div class="player-card" id="player-card">
+      <h4>Selecciona un jugador</h4>
+      <div class="player-meta">
+        <span>Haz clic en cualquier dorsal de la cancha para ver su calificación y estadísticas.</span>
+      </div>
+    </div>
+    <div class="panel-title" style="margin-top:4px;">
+      <span>Minuto a Minuto</span>
+    </div>
+    <div class="events-list" id="events-list"></div>
+  </section>
+
+  <script>
+    // Datos de ejemplo (Demo) para que la interfaz se vea completa de inmediato
+    const demoMatch = {
+      league: "Serie A (Modo Demo)",
+      status: "67'",
+      home: { name: "Juventus", score: 2, formation: "4-3-3" },
+      away: { name: "Inter", score: 1, formation: "3-5-2" },
+      stats: [
+        { label: "Posesión (%)", home: 48, away: 52 },
+        { label: "Goles Esperados (xG)", home: 1.84, away: 1.22 },
+        { label: "Tiros Totales", home: 13, away: 11 },
+        { label: "Tiros a Puerta", home: 6, away: 4 },
+        { label: "Córners", home: 5, away: 6 },
+        { label: "Faltas", home: 9, away: 12 },
+        { label: "Tarjetas Amarillas", home: 2, away: 3 }
+      ],
+      homePlayers: [
+        { num: 1, name: "Di Gregorio", pos: "POR", rating: "7.1", x: 7, y: 50, goals: 0, assists: 0, shots: 0 },
+        { num: 27, name: "Cambiaso", pos: "DEF", rating: "7.4", x: 20, y: 18, goals: 0, assists: 1, shots: 1 },
+        { num: 4, name: "Gatti", pos: "DEF", rating: "7.2", x: 18, y: 40, goals: 0, assists: 0, shots: 1 },
+        { num: 15, name: "Kalulu", pos: "DEF", rating: "7.3", x: 18, y: 60, goals: 0, assists: 0, shots: 0 },
+        { num: 37, name: "Savona", pos: "DEF", rating: "6.9", x: 20, y: 82, goals: 0, assists: 0, shots: 0 },
+        { num: 5, name: "Locatelli", pos: "MED", rating: "7.5", x: 31, y: 50, goals: 0, assists: 0, shots: 2 },
+        { num: 19, name: "Thuram", pos: "MED", rating: "7.8", x: 33, y: 28, goals: 1, assists: 0, shots: 3 },
+        { num: 8, name: "Koopmeiners", pos: "MED", rating: "7.2", x: 33, y: 72, goals: 0, assists: 1, shots: 1 },
+        { num: 10, name: "Yildiz", pos: "DEL", rating: "8.1", x: 43, y: 22, goals: 1, assists: 0, shots: 3 },
+        { num: 9, name: "Vlahovic", pos: "DEL", rating: "7.0", x: 45, y: 50, goals: 0, assists: 0, shots: 2 },
+        { num: 7, name: "Conceição", pos: "DEL", rating: "7.6", x: 43, y: 78, goals: 0, assists: 0, shots: 0 }
+      ],
+      awayPlayers: [
+        { num: 1, name: "Sommer", pos: "POR", rating: "6.8", x: 93, y: 50, goals: 0, assists: 0, shots: 0 },
+        { num: 28, name: "Pavard", pos: "DEF", rating: "6.7", x: 82, y: 26, goals: 0, assists: 0, shots: 0 },
+        { num: 15, name: "Acerbi", pos: "DEF", rating: "7.0", x: 84, y: 50, goals: 0, assists: 0, shots: 0 },
+        { num: 95, name: "Bastoni", pos: "DEF", rating: "7.1", x: 82, y: 74, goals: 0, assists: 0, shots: 1 },
+        { num: 2, name: "Dumfries", pos: "CAR", rating: "6.9", x: 70, y: 15, goals: 0, assists: 0, shots: 1 },
+        { num: 23, name: "Barella", pos: "MED", rating: "7.4", x: 68, y: 34, goals: 0, assists: 1, shots: 2 },
+        { num: 20, name: "Çalhanoğlu", pos: "MED", rating: "7.3", x: 71, y: 50, goals: 0, assists: 0, shots: 2 },
+        { num: 22, name: "Mkhitaryan", pos: "MED", rating: "6.8", x: 68, y: 66, goals: 0, assists: 0, shots: 1 },
+        { num: 32, name: "Dimarco", pos: "CAR", rating: "7.2", x: 70, y: 85, goals: 0, assists: 0, shots: 1 },
+        { num: 9, name: "Thuram", pos: "DEL", rating: "7.0", x: 57, y: 36, goals: 0, assists: 0, shots: 1 },
+        { num: 10, name: "Lautaro", pos: "DEL", rating: "7.9", x: 57, y: 64, goals: 1, assists: 0, shots: 2 }
+      ],
+      events: [
+        { min: "62'", side: "home", text: "⚽ ¡GOL de Juventus! Kenan Yildiz define al segundo palo." },
+        { min: "54'", side: "away", text: "🟨 Tarjeta amarilla para Nicolò Barella por falta táctica." },
+        { min: "39'", side: "away", text: "⚽ ¡GOL de Inter! Lautaro Martínez empata tras asistencia de Barella." },
+        { min: "21'", side: "home", text: "⚽ ¡GOL de Juventus! Khéphren Thuram abre el marcador." },
+        { min: "14'", side: "home", text: "🟨 Tarjeta amarilla para Federico Gatti." }
+      ]
+    };
+
+    let currentMatchId = null;
+
+    function renderMatch(data) {
+      document.getElementById("league-label").textContent = data.league;
+      document.getElementById("home-name").textContent = data.home.name;
+      document.getElementById("away-name").textContent = data.away.name;
+      document.getElementById("home-form").textContent = data.home.formation;
+      document.getElementById("away-form").textContent = data.away.formation;
+      document.getElementById("formations-label").textContent = `${data.home.formation} vs ${data.away.formation}`;
+      document.getElementById("score-num").textContent = `${data.home.score} - ${data.away.score}`;
+      document.getElementById("match-status").textContent = data.status;
+
+      // Renderizar Estadísticas
+      const statsEl = document.getElementById("stats-list");
+      statsEl.innerHTML = "";
+      data.stats.forEach(s => {
+        const total = (Number(s.home) + Number(s.away)) || 1;
+        const homePct = Math.round((Number(s.home) / total) * 100);
+        const awayPct = 100 - homePct;
+        statsEl.innerHTML += `
+          <div class="stat-row">
+            <div class="stat-nums">
+              <span>${s.home}</span>
+              <span class="stat-label">${s.label}</span>
+              <span>${s.away}</span>
+            </div>
+            <div class="bar-bg">
+              <div class="bar-home" style="width:${homePct}%"></div>
+              <div class="bar-away" style="width:${awayPct}%"></div>
+            </div>
+          </div>
+        `;
+      });
+
+      // Renderizar Jugadores en la Cancha
+      const layer = document.getElementById("players-layer");
+      layer.innerHTML = "";
+      const drawPlayer = (p, side) => {
+        const el = document.createElement("div");
+        el.className = "player-dot";
+        el.style.left = `${p.x}%`;
+        el.style.top = `${p.y}%`;
+        el.innerHTML = `
+          <div class="jersey ${side}">
+            ${p.num}
+            ${p.rating ? `<span class="rating-pill">${p.rating}</span>` : ""}
+          </div>
+          <div class="player-label">${p.name}</div>
+        `;
+        el.onclick = () => showPlayerDetail(p, side === "home" ? data.home.name : data.away.name);
+        layer.appendChild(el);
+      };
+      data.homePlayers.forEach(p => drawPlayer(p, "home"));
+      data.awayPlayers.forEach(p => drawPlayer(p, "away"));
+
+      // Renderizar Eventos
+      const eventsEl = document.getElementById("events-list");
+      eventsEl.innerHTML = "";
+      data.events.forEach(ev => {
+        eventsEl.innerHTML += `
+          <div class="event-item ${ev.side}">
+            <span class="event-min">${ev.min}</span>
+            <span>${ev.text}</span>
+          </div>
+        `;
+      });
+    }
+
+    function showPlayerDetail(p, teamName) {
+      document.getElementById("player-card").innerHTML = `
+        <h4>#${p.num} ${p.name} (${teamName})</h4>
+        <div class="player-meta">
+          <span><strong>Posición:</strong> ${p.pos || "-"}</span>
+          <span><strong>Rating:</strong> ${p.rating || "-"}</span>
+          <span><strong>Goles:</strong> ${p.goals ?? 0}</span>
+          <span><strong>Asistencias:</strong> ${p.assists ?? 0}</span>
+        </div>
+      `;
+    }
+
+    // Conexión a FotMob mediante proxy CORS (ejemplo: allorigins.win)
+    async function loadFotMobMatch() {
+      const id = document.getElementById("fotmob-id").value.trim();
+      const statusEl = document.getElementById("api-status");
+      if (!id) {
+        statusEl.textContent = "Ingresa un Match ID válido de la URL de FotMob.";
+        return;
+      }
+      currentMatchId = id;
+      statusEl.textContent = "Consultando FotMob...";
+
+      const fotmobUrl = `https://www.fotmob.com/api/matchDetails?matchId=${encodeURIComponent(id)}`;
+      const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(fotmobUrl)}`;
+
+      try {
+        const res = await fetch(proxyUrl);
+        if (!res.ok) throw new Error("Error de red");
+        const json = await res.json();
+
+        const header = json.header;
+        const homeTeam = header.teams[0];
+        const awayTeam = header.teams[1];
+
+        // Extraer estadísticas principales
+        const parsedStats = [];
+        const statsGroups = json.content?.stats?.Periods?.All?.stats || [];
+        statsGroups.forEach(group => {
+          (group.stats || []).slice(0, 7).forEach(st => {
+            if (st.stats && st.stats.length === 2 && st.stats[0] !== null) {
+              parsedStats.push({
+                label: st.title,
+                home: parseFloat(st.stats[0]) || 0,
+                away: parseFloat(st.stats[1]) || 0
+              });
+            }
+          });
+        });
+
+        // Mapear alineaciones (si están disponibles)
+        const mapLineup = (teamLineup, isHome) => {
+          const players = [];
+          const rows = teamLineup?.starters || [];
+          rows.forEach((p, idx) => {
+            const x = isHome ? (p.horizontalLayout?.x ? p.horizontalLayout.x * 45 + 5 : 10 + (idx % 4) * 10)
+                             : (p.horizontalLayout?.x ? 95 - p.horizontalLayout.x * 45 : 90 - (idx % 4) * 10);
+            const y = p.horizontalLayout?.y ? p.horizontalLayout.y * 85 + 7 : 15 + ((idx * 23) % 70);
+            players.push({
+              num: p.shirtNumber || "",
+              name: p.lastName || p.name || "Jugador",
+              pos: p.positionStringShort || "JUG",
+              rating: p.performance?.seasonRating ? Number(p.performance.seasonRating).toFixed(1) : "",
+              x, y,
+              goals: 0,
+              assists: 0
+            });
+          });
+          return players;
+        };
+
+        const lineup = json.content?.lineup || {};
+        const events = (json.content?.matchFacts?.events?.events || []).slice(-10).reverse().map(e => ({
+          min: `${e.timeStr || e.time}'`,
+          side: e.isHome ? "home" : "away",
+          text: `${e.type === "Goal" ? "⚽" : e.type === "Card" ? "🟨" : "•"} ${e.fullName || e.nameStr || e.type}`
+        }));
+
+        renderMatch({
+          league: header.status?.leagueName || "FotMob Live",
+          status: header.status?.liveTime?.short || header.status?.reason?.short || "FIN",
+          home: { name: homeTeam.name, score: homeTeam.score, formation: lineup.homeTeam?.formation || "-" },
+          away: { name: awayTeam.name, score: awayTeam.score, formation: lineup.awayTeam?.formation || "-" },
+          stats: parsedStats.length ? parsedStats.slice(0, 7) : demoMatch.stats,
+          homePlayers: mapLineup(lineup.homeTeam, true),
+          awayPlayers: mapLineup(lineup.awayTeam, false),
+          events: events.length ? events : [{ min: "-", side: "home", text: "Sin eventos recientes." }]
+        });
+
+        statusEl.textContent = `Conectado a FotMob ID: ${id} (actualizado ${new Date().toLocaleTimeString()})`;
+      } catch (err) {
+        statusEl.textContent = "No se pudo conectar (CORS/proxy bloqueado). Mostrando modo demo.";
+        console.error(err);
+      }
+    }
+
+    // Inicio y actualización automática cada 30s si hay un ID activo
+    renderMatch(demoMatch);
+    setInterval(() => {
+      if (currentMatchId) loadFotMobMatch();
+    }, 30000);
+  </script>
+</body>
+</html>
